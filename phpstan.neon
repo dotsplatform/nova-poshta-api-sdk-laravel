@@ -1,0 +1,17 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    parallel:
+        jobSize: 8
+        maximumNumberOfProcesses: 64
+        minimumNumberOfJobsPerProcess: 16
+
+    level: 9
+    paths:
+        - src/NovaPoshta
+
+
+    ignoreErrors:
+        - identifier: missingType.iterableValue
+        - '#Method .*\\NovaPoshtaConnector::.* should return .*\\Responses\\.* but returns mixed.#'

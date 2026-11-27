@@ -1,0 +1,54 @@
+{
+    "name": "dotsplatform/nova-poshta-api-sdk-laravel",
+    "description": "Laravel package for the Nova Poshta classic API 2.0 - https://developers.novaposhta.ua/",
+    "type": "library",
+    "require": {
+        "php": "^8.5",
+        "dotsplatform/utils": "^2.3",
+        "saloonphp/saloon": "^4.0",
+        "illuminate/support": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.0",
+        "larastan/larastan": "^3.0",
+        "eduarguz/shift-php-cs": "^3.0",
+        "laravel/laravel": "^13.0",
+        "orchestra/testbench": "^11.0"
+    },
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Dots\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Bohdan Mamontov",
+            "email": "bohdan.mamontov@dotsplatform.com"
+        }
+    ],
+    "minimum-stability": "stable",
+    "scripts": {
+        "lint": [
+            "@php vendor/bin/phpstan analyse"
+        ],
+        "test": [
+            "@php vendor/bin/phpunit"
+        ],
+        "init-pre-commit": [
+            "cp .git-hooks-pre-commit .git/hooks/pre-commit"
+        ]
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Dots\\NovaPoshta\\NovaPoshtaServiceProvider"
+            ]
+        }
+    }
+}
