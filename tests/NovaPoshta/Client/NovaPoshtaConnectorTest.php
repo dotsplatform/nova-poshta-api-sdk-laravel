@@ -48,7 +48,7 @@ class NovaPoshtaConnectorTest extends TestCase
 
         $lastPendingRequest = MockClient::getGlobal()?->getLastPendingRequest();
         $this->assertSame('POST', $lastPendingRequest?->getMethod()->value);
-        $this->assertSame('https://api.novaposhta.ua/v2.0/json', $lastPendingRequest->getUrl());
+        $this->assertSame('https://api.novaposhta.ua/v2.0/json/', $lastPendingRequest->getUrl());
     }
 
     public function testSendExpectsExceptionWithCodesWhenEnvelopeIsNotSuccessful(): void

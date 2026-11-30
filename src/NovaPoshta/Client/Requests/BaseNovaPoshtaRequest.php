@@ -18,7 +18,9 @@ abstract class BaseNovaPoshtaRequest extends Request implements HasBody
 {
     use HasJsonBody;
 
-    private const string ENDPOINT = '';
+    // Saloon drops the trailing slash of the base URL for an empty endpoint, and Nova Poshta answers
+    // "/v2.0/json" with a 301 that turns the POST into a GET without a body ("Data is invalid").
+    private const string ENDPOINT = '/';
 
     protected Method $method = Method::POST;
 
