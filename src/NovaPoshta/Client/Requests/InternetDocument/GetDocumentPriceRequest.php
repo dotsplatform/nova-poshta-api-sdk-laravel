@@ -37,6 +37,7 @@ class GetDocumentPriceRequest extends BaseNovaPoshtaRequest
     protected function getMethodProperties(): array
     {
         return [
+            'Sender' => $this->dto->getSender(),
             'CitySender' => $this->dto->getCitySender(),
             'CityRecipient' => $this->dto->getCityRecipient(),
             'ServiceType' => $this->dto->getServiceType(),
