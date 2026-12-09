@@ -33,6 +33,12 @@ class GetDocumentPriceDTO extends DTO
 
     protected ?string $dateTime = null;
 
+    /**
+     * Sender counterparty ref. Nova Poshta needs it for a price with payment control
+     * (AfterpaymentOnGoodsCost) when it cannot find the sender from the API key (error 20000300442).
+     */
+    protected ?string $sender = null;
+
     public function getCitySender(): string
     {
         return $this->citySender;
@@ -84,5 +90,10 @@ class GetDocumentPriceDTO extends DTO
     public function getDateTime(): ?string
     {
         return $this->dateTime;
+    }
+
+    public function getSender(): ?string
+    {
+        return $this->sender;
     }
 }

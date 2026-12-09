@@ -44,4 +44,49 @@ class GetDocumentPriceRequestTest extends TestCase
         $this->assertSame(25.0, $price->getCostAfterpaymentOnGoodsCost());
         $this->assertNull($price->getCostPack());
     }
+
+    public function testGetDocumentPriceWithSenderExpectsSenderInMethodProperties(): void
+    {
+        NovaPoshtaResponseMocker::mockGetDocumentPrice();
+
+        $this->buildConnector()->getDocumentPrice(GetDocumentPriceDTO::fromArray([
+            'sender' => 'sender-counterparty-ref',
+            'citySender' => 'sender-city-ref',
+            'cityRecipient' => 'recipient-city-ref',
+            'serviceType' => 'WarehouseWarehouse',
+            'cargoType' => 'Parcel',
+            'weightKg' => 1,
+            'cost' => 500,
+            'afterpaymentOnGoodsCost' => 500,
+        ]));
+
+        $this->assertSame([
+            'Sender' => 'sender-counterparty-ref',
+            'CitySender' => 'sender-city-ref',
+            'CityRecipient' => 'recipient-city-ref',
+            'ServiceType' => 'WarehouseWarehouse',
+            'CargoType' => 'Parcel',
+            'Weight' => 1,
+            'Cost' => 500,
+            'SeatsAmount' => 1,
+            'AfterpaymentOnGoodsCost' => 500,
+        ], $this->getLastSentMethodProperties());
+    }
+
+    public function testGetDocumentPriceWithoutSenderExpectsNoSenderKey(): void
+    {
+        NovaPoshtaResponseMocker::mockGetDocumentPrice();
+
+        $this->buildConnector()->getDocumentPrice(GetDocumentPriceDTO::fromArray([
+            'citySender' => 'sender-city-ref',
+            'cityRecipient' => 'recipient-city-ref',
+            'serviceType' => 'WarehouseWarehouse',
+            'cargoType' => 'Parcel',
+            'weightKg' => 1,
+            'cost' => 500,
+            'afterpaymentOnGoodsCost' => 500,
+        ]));
+
+        $this->assertArrayNotHasKey('Sender', $this->getLastSentMethodProperties());
+    }
 }

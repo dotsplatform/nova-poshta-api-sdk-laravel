@@ -18,6 +18,9 @@ $settlements = $connector->searchSettlements(SearchSettlementsDTO::fromArray([
 - The API key belongs to the sender (merchant) counterparty, so the connector is built per key.
   Directory methods (`searchSettlements`, `getWarehouses`, `searchSettlementStreets`, `getWarehouseTypes`,
   `getDocumentPrice`, `getDocumentDeliveryDate`) also work with `build(null)` and return public data.
+- `getDocumentPrice` with payment control (`afterpaymentOnGoodsCost`) needs the sender counterparty: pass
+  `sender` (counterparty ref) in `GetDocumentPriceDTO`, otherwise Nova Poshta may answer
+  20000300442 "Sender not selected". It is sent only when set.
 - Nova Poshta answers every call with HTTP 200. A response with `"success": false` throws
   `Dots\NovaPoshta\Client\Exceptions\NovaPoshtaApiException` with `getErrorCodes()`, `getErrors()`,
   `getWarnings()`. Codes live in `Client\Entities\NovaPoshtaErrorCode`.
