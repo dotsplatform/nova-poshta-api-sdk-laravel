@@ -12,7 +12,7 @@ class ErrorEnvelopeGenerator
 {
     /**
      * @param  string[]  $errorCodes
-     * @param  string[]  $errors
+     * @param  array<int|string, string>  $errors
      */
     public static function generate(array $errorCodes, array $errors): array
     {

@@ -31,6 +31,12 @@ class DocumentStatusResponseGenerator
             'AfterpaymentOnGoodsCost' => '',
             'PaymentStatus' => '',
             'UndeliveryReasons' => '',
+            'SeatsAmount' => '1',
+            'DocumentWeight' => 1.5,
+            'FactualWeight' => '1.50',
+            'DateFirstDayStorage' => '2026-12-06',
+            'DatePayedKeeping' => '2026-12-06 00:00:00',
+            'RedeliverySum' => '',
         ], $data);
     }
 }

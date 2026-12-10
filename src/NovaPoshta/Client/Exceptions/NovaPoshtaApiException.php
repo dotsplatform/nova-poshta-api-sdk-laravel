@@ -45,6 +45,25 @@ class NovaPoshtaApiException extends Exception
     }
 
     /**
+     * @return array<int|string, string>
+     */
+    public function getErrorMessages(): array
+    {
+        return $this->envelope->getErrorMessages();
+    }
+
+    public function findErrorMessageStartingWith(string $messagePrefix): ?string
+    {
+        foreach ($this->getErrors() as $error) {
+            if (str_starts_with($error, $messagePrefix)) {
+                return $error;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * @return string[]
      */
     public function getWarnings(): array

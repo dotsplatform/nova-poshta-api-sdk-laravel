@@ -64,6 +64,97 @@ class GetStatusDocumentsRequestTest extends TestCase
         $this->assertSame(1250.5, $received->getAmountPaid());
     }
 
+    public function testGetStatusDocumentsExpectsSeatsWeightStorageAndRedeliveryDetails(): void
+    {
+        NovaPoshtaResponseMocker::mockGetStatusDocuments([
+            DocumentStatusResponseGenerator::generate([
+                'SeatsAmount' => '2',
+                'DocumentWeight' => '3.5',
+                'FactualWeight' => '3.42',
+                'DateFirstDayStorage' => '2026-12-06',
+                'DatePayedKeeping' => '2026-12-11 00:00:00',
+                'RedeliverySum' => '1250.50',
+            ]),
+        ]);
+
+        $response = $this->buildConnector()->getStatusDocuments([
+            TrackedDocumentDTO::fromArray(['documentNumber' => '20450123456789', 'phone' => '380671234567']),
+        ]);
+
+        $documentStatus = $response->getDocumentStatuses()[0];
+        $this->assertSame(2, $documentStatus->getSeatsAmount());
+        $this->assertSame(3.5, $documentStatus->getDocumentWeight());
+        $this->assertSame(3.42, $documentStatus->getFactualWeight());
+        $this->assertSame('2026-12-06', $documentStatus->getDateFirstDayStorage());
+        $this->assertSame('2026-12-11 00:00:00', $documentStatus->getDatePayedKeeping());
+        $this->assertSame(1250.5, $documentStatus->getRedeliverySum());
+        $this->assertSame('29-11-2026 13:00:00', $documentStatus->getScheduledDeliveryDate());
+    }
+
+    public function testGetStatusDocumentsExpectsNullDetailsWhenNovaPoshtaOmitsThem(): void
+    {
+        $documentStatusWithoutDetails = DocumentStatusResponseGenerator::generate([
+            'DocumentWeight' => '',
+            'RedeliverySum' => '',
+        ]);
+        unset(
+            $documentStatusWithoutDetails['SeatsAmount'],
+            $documentStatusWithoutDetails['FactualWeight'],
+            $documentStatusWithoutDetails['DateFirstDayStorage'],
+            $documentStatusWithoutDetails['DatePayedKeeping'],
+        );
+        NovaPoshtaResponseMocker::mockGetStatusDocuments([$documentStatusWithoutDetails]);
+
+        $response = $this->buildConnector()->getStatusDocuments([
+            TrackedDocumentDTO::fromArray(['documentNumber' => '20450123456789']),
+        ]);
+
+        $documentStatus = $response->getDocumentStatuses()[0];
+        $this->assertNull($documentStatus->getSeatsAmount());
+        $this->assertNull($documentStatus->getDocumentWeight());
+        $this->assertNull($documentStatus->getFactualWeight());
+        $this->assertNull($documentStatus->getDateFirstDayStorage());
+        $this->assertNull($documentStatus->getDatePayedKeeping());
+        $this->assertNull($documentStatus->getRedeliverySum());
+    }
+
+    public function testGetStatusDocumentsExpectsSpikeShapesWithStringNumbersAndEmptyStrings(): void
+    {
+        NovaPoshtaResponseMocker::mockGetStatusDocuments([
+            DocumentStatusResponseGenerator::generate([
+                'SeatsAmount' => '3',
+                'DocumentWeight' => 1.5,
+                'FactualWeight' => '1.50',
+                'ScheduledDeliveryDate' => '12-12-2026 13:00:00',
+                'DateFirstDayStorage' => '',
+                'DatePayedKeeping' => '',
+                'RedeliverySum' => '',
+            ]),
+            DocumentStatusResponseGenerator::generate([
+                'SeatsAmount' => '',
+                'FactualWeight' => '',
+            ]),
+        ]);
+
+        $response = $this->buildConnector()->getStatusDocuments([
+            TrackedDocumentDTO::fromArray(['documentNumber' => '20450123456789', 'phone' => '380671234567']),
+            TrackedDocumentDTO::fromArray(['documentNumber' => '20450123456790', 'phone' => '380671234567']),
+        ]);
+
+        $documentStatus = $response->getDocumentStatuses()[0];
+        $this->assertSame(3, $documentStatus->getSeatsAmount());
+        $this->assertSame(1.5, $documentStatus->getDocumentWeight());
+        $this->assertSame(1.5, $documentStatus->getFactualWeight());
+        $this->assertSame('12-12-2026 13:00:00', $documentStatus->getScheduledDeliveryDate());
+        $this->assertNull($documentStatus->getDateFirstDayStorage());
+        $this->assertNull($documentStatus->getDatePayedKeeping());
+        $this->assertNull($documentStatus->getRedeliverySum());
+
+        $documentStatusWithEmptyStrings = $response->getDocumentStatuses()[1];
+        $this->assertNull($documentStatusWithEmptyStrings->getSeatsAmount());
+        $this->assertNull($documentStatusWithEmptyStrings->getFactualWeight());
+    }
+
     public function testConstructExpectsExceptionForMoreThanOneHundredDocuments(): void
     {
         $documents = [];

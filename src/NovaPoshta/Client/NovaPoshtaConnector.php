@@ -24,9 +24,15 @@ use Dots\NovaPoshta\Client\Requests\InternetDocument\DeleteInternetDocumentReque
 use Dots\NovaPoshta\Client\Requests\InternetDocument\DTO\GetDocumentDeliveryDateDTO;
 use Dots\NovaPoshta\Client\Requests\InternetDocument\DTO\GetDocumentPriceDTO;
 use Dots\NovaPoshta\Client\Requests\InternetDocument\DTO\SaveInternetDocumentDTO;
+use Dots\NovaPoshta\Client\Requests\InternetDocument\DTO\UpdateInternetDocumentDTO;
 use Dots\NovaPoshta\Client\Requests\InternetDocument\GetDocumentDeliveryDateRequest;
 use Dots\NovaPoshta\Client\Requests\InternetDocument\GetDocumentPriceRequest;
 use Dots\NovaPoshta\Client\Requests\InternetDocument\SaveInternetDocumentRequest;
+use Dots\NovaPoshta\Client\Requests\InternetDocument\UpdateInternetDocumentRequest;
+use Dots\NovaPoshta\Client\Requests\ScanSheet\DeleteScanSheetsRequest;
+use Dots\NovaPoshta\Client\Requests\ScanSheet\DTO\InsertScanSheetDocumentsDTO;
+use Dots\NovaPoshta\Client\Requests\ScanSheet\InsertScanSheetDocumentsRequest;
+use Dots\NovaPoshta\Client\Requests\ScanSheet\RemoveScanSheetDocumentsRequest;
 use Dots\NovaPoshta\Client\Requests\TrackingDocument\DTO\TrackedDocumentDTO;
 use Dots\NovaPoshta\Client\Requests\TrackingDocument\GetStatusDocumentsRequest;
 use Dots\NovaPoshta\Client\Responses\Address\GetWarehousesResponseDTO;
@@ -39,6 +45,9 @@ use Dots\NovaPoshta\Client\Responses\InternetDocument\DeletedInternetDocumentsDT
 use Dots\NovaPoshta\Client\Responses\InternetDocument\DocumentDeliveryDateDTO;
 use Dots\NovaPoshta\Client\Responses\InternetDocument\DocumentPriceDTO;
 use Dots\NovaPoshta\Client\Responses\InternetDocument\SavedInternetDocumentDTO;
+use Dots\NovaPoshta\Client\Responses\ScanSheet\DeletedScanSheetsDTO;
+use Dots\NovaPoshta\Client\Responses\ScanSheet\InsertedScanSheetDTO;
+use Dots\NovaPoshta\Client\Responses\ScanSheet\RemovedScanSheetDocumentsDTO;
 use Dots\NovaPoshta\Client\Responses\TrackingDocument\GetStatusDocumentsResponseDTO;
 use Saloon\Contracts\Body\HasBody;
 use Saloon\Http\Connector;
@@ -153,6 +162,16 @@ class NovaPoshtaConnector extends Connector implements HasBody
     /**
      * Possible only while the parcel has not been handed over to Nova Poshta.
      *
+     * @throws NovaPoshtaApiException
+     */
+    public function updateInternetDocument(UpdateInternetDocumentDTO $dto): SavedInternetDocumentDTO
+    {
+        return $this->send(new UpdateInternetDocumentRequest($dto))->dto();
+    }
+
+    /**
+     * Possible only while the parcel has not been handed over to Nova Poshta.
+     *
      * @param  string[]  $documentRefs
      *
      * @throws NovaPoshtaApiException
@@ -176,6 +195,38 @@ class NovaPoshtaConnector extends Connector implements HasBody
     public function getDocumentDeliveryDate(GetDocumentDeliveryDateDTO $dto): DocumentDeliveryDateDTO
     {
         return $this->send(new GetDocumentDeliveryDateRequest($dto))->dto();
+    }
+
+    // --- ScanSheet ---
+
+    /**
+     * Without a scan sheet Ref Nova Poshta creates a new scan sheet.
+     *
+     * @throws NovaPoshtaApiException
+     */
+    public function insertScanSheetDocuments(InsertScanSheetDocumentsDTO $dto): InsertedScanSheetDTO
+    {
+        return $this->send(new InsertScanSheetDocumentsRequest($dto))->dto();
+    }
+
+    /**
+     * @param  string[]  $documentRefs
+     *
+     * @throws NovaPoshtaApiException
+     */
+    public function removeScanSheetDocuments(string $scanSheetRef, array $documentRefs): RemovedScanSheetDocumentsDTO
+    {
+        return $this->send(new RemoveScanSheetDocumentsRequest($scanSheetRef, $documentRefs))->dto();
+    }
+
+    /**
+     * @param  string[]  $scanSheetRefs
+     *
+     * @throws NovaPoshtaApiException
+     */
+    public function deleteScanSheets(array $scanSheetRefs): DeletedScanSheetsDTO
+    {
+        return $this->send(new DeleteScanSheetsRequest($scanSheetRefs))->dto();
     }
 
     // --- TrackingDocument ---

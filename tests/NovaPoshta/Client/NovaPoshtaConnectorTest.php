@@ -11,6 +11,8 @@ namespace Tests\NovaPoshta\Client;
 use Dots\NovaPoshta\Client\Exceptions\NovaPoshtaApiException;
 use Dots\NovaPoshta\Client\Requests\Address\DTO\SearchSettlementsDTO;
 use Dots\NovaPoshta\Client\Requests\Address\SearchSettlementsRequest;
+use Dots\NovaPoshta\Client\Requests\InternetDocument\DTO\SaveInternetDocumentDTO;
+use Dots\NovaPoshta\Client\Requests\InternetDocument\DTO\UpdateInternetDocumentDTO;
 use Dots\NovaPoshta\Mock\NovaPoshtaResponseMocker;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
@@ -80,6 +82,38 @@ class NovaPoshtaConnectorTest extends TestCase
         $this->expectExceptionCode(502);
 
         $this->buildConnector()->searchSettlements(SearchSettlementsDTO::fromArray(['cityName' => 'київ']));
+    }
+
+    public function testUpdateInternetDocumentExpectsUpdateEnvelopeWithApiKeyAndRef(): void
+    {
+        NovaPoshtaResponseMocker::mockUpdateInternetDocument();
+
+        $updatedDocument = $this->buildConnector()->updateInternetDocument(UpdateInternetDocumentDTO::fromArray([
+            'ref' => '5c3e6b7a-cb11-11ee-a60f-48df37b921db',
+            'document' => SaveInternetDocumentDTO::fromArray([
+                'payerType' => 'Recipient',
+                'paymentMethod' => 'Cash',
+                'dateTime' => '27.11.2026',
+                'cargoType' => 'Parcel',
+                'serviceType' => 'WarehouseWarehouse',
+                'weightKg' => 1.5,
+                'description' => 'Товари',
+                'cost' => 500,
+                'citySender' => 'sender-city-ref',
+                'sender' => 'sender-counterparty-ref',
+                'senderAddress' => 'sender-warehouse-ref',
+                'contactSender' => 'sender-contact-ref',
+                'sendersPhone' => '380671234567',
+                'recipientsPhone' => '380501234567',
+            ]),
+        ]));
+
+        $sentBody = $this->getLastSentBody();
+        $this->assertSame('test-nova-poshta-api-key', $sentBody['apiKey']);
+        $this->assertSame('InternetDocument', $sentBody['modelName']);
+        $this->assertSame('update', $sentBody['calledMethod']);
+        $this->assertSame('5c3e6b7a-cb11-11ee-a60f-48df37b921db', $sentBody['methodProperties']['Ref']);
+        $this->assertSame('20450123456789', $updatedDocument->getIntDocNumber());
     }
 
     public function testGetRequestTimeoutExpectsConfiguredSeconds(): void

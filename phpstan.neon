@@ -14,4 +14,4 @@ parameters:
 
     ignoreErrors:
         - identifier: missingType.iterableValue
-        - '#Method .*\\NovaPoshtaConnector::.* should return .*\\Responses\\.* but returns mixed.#'
+        - '#Method .*\\NovaPoshta(Print)?Connector::.* should return .*\\Responses\\.* but returns mixed.#'

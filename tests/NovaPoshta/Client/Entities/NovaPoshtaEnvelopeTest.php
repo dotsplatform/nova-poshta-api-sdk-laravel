@@ -9,11 +9,6 @@
 namespace Tests\NovaPoshta\Client\Entities;
 
 use Dots\NovaPoshta\Client\Entities\NovaPoshtaEnvelope;
-use GuzzleHttp\Psr7\HttpFactory;
-use Psr\Http\Message\RequestInterface;
-use Saloon\Http\Faking\MockResponse;
-use Saloon\Http\PendingRequest;
-use Saloon\Http\Response;
 use Tests\TestCase;
 
 class NovaPoshtaEnvelopeTest extends TestCase
@@ -33,6 +28,52 @@ class NovaPoshtaEnvelopeTest extends TestCase
         $this->assertSame(['Please enter a valid phone'], $envelope->getErrors());
         $this->assertSame(['20000900746'], $envelope->getErrorCodes());
         $this->assertSame('Please enter a valid phone', $envelope->getErrorMessage());
+    }
+
+    public function testFromResponseExpectsErrorMessagesKeyedByDocumentRef(): void
+    {
+        $envelope = NovaPoshtaEnvelope::fromResponse($this->makeResponse([
+            'success' => false,
+            'data' => [],
+            'errors' => [
+                '5c3e6b7a-cb11-11ee-a60f-48df37b921db' => 'Document is register 105-83106340',
+                '0' => 'No document changed DeletionMark',
+            ],
+            'errorCodes' => ['20000201173'],
+        ]));
+
+        $this->assertSame([
+            '5c3e6b7a-cb11-11ee-a60f-48df37b921db' => 'Document is register 105-83106340',
+            0 => 'No document changed DeletionMark',
+        ], $envelope->getErrorMessages());
+        $this->assertSame([
+            'Document is register 105-83106340',
+            'No document changed DeletionMark',
+        ], $envelope->getErrors());
+        $this->assertSame(
+            'Document is register 105-83106340; No document changed DeletionMark',
+            $envelope->getErrorMessage(),
+        );
+    }
+
+    public function testFromResponseExpectsDataObjectKeptAsSent(): void
+    {
+        $envelope = NovaPoshtaEnvelope::fromResponse($this->makeResponse([
+            'success' => true,
+            'data' => ['DocumentRefs' => ['Errors' => [], 'Success' => []]],
+        ]));
+
+        $this->assertSame(['DocumentRefs' => ['Errors' => [], 'Success' => []]], $envelope->getData());
+    }
+
+    public function testFromErrorExpectsUnsuccessfulEnvelopeWithCodeAndMessage(): void
+    {
+        $envelope = NovaPoshtaEnvelope::fromError('print_failed', 'Not a PDF');
+
+        $this->assertFalse($envelope->isSuccess());
+        $this->assertSame(['print_failed'], $envelope->getErrorCodes());
+        $this->assertSame('Not a PDF', $envelope->getErrorMessage());
+        $this->assertSame([], $envelope->getDataItems());
     }
 
     public function testFromResponseExpectsTotalCountAndItems(): void
@@ -56,17 +97,5 @@ class NovaPoshtaEnvelopeTest extends TestCase
         $this->assertFalse($envelope->isSuccess());
         $this->assertSame([], $envelope->getItems());
         $this->assertSame('Unknown Nova Poshta API error', $envelope->getErrorMessage());
-    }
-
-    private function makeResponse(array|string $body): Response
-    {
-        $httpFactory = new HttpFactory();
-        $psrResponse = MockResponse::make($body, 200)->createPsrResponse($httpFactory, $httpFactory);
-
-        return Response::fromPsrResponse(
-            $psrResponse,
-            $this->createStub(PendingRequest::class),
-            $this->createStub(RequestInterface::class),
-        );
     }
 }

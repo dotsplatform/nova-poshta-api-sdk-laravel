@@ -18,7 +18,9 @@ class NovaPoshtaEnvelope
     private const string MESSAGES_SEPARATOR = '; ';
 
     /**
+     * @param  array<int|string, mixed>  $data
      * @param  array<int, array<int|string, mixed>>  $dataItems
+     * @param  array<int|string, string>  $errorMessages
      * @param  string[]  $errors
      * @param  string[]  $errorCodes
      * @param  string[]  $warnings
@@ -26,8 +28,10 @@ class NovaPoshtaEnvelope
      */
     private function __construct(
         private readonly bool $success,
+        private readonly array $data,
         private readonly array $dataItems,
         private readonly int $totalCount,
+        private readonly array $errorMessages,
         private readonly array $errors,
         private readonly array $errorCodes,
         private readonly array $warnings,
@@ -40,14 +44,33 @@ class NovaPoshtaEnvelope
         $envelope = NovaPoshtaDataItem::fromArray(self::decodeResponse($response));
         $info = NovaPoshtaDataItem::fromArray($envelope->getArray('info'));
 
+        $errorMessages = self::normalizeKeyedMessages($envelope->getArray('errors'));
+
         return new self(
             $envelope->getBool('success'),
+            $envelope->getArray('data'),
             self::normalizeDataItems($envelope->getArray('data')),
             $info->getInt('totalCount'),
-            self::normalizeMessages($envelope->getArray('errors')),
+            $errorMessages,
+            array_values($errorMessages),
             self::normalizeMessages($envelope->getArray('errorCodes')),
             self::normalizeMessages($envelope->getArray('warnings')),
             self::normalizeMessages($envelope->getArray('warningCodes')),
+        );
+    }
+
+    public static function fromError(string $errorCode, string $errorMessage): self
+    {
+        return new self(
+            false,
+            [],
+            [],
+            0,
+            [$errorMessage],
+            [$errorMessage],
+            [$errorCode],
+            [],
+            [],
         );
     }
 
@@ -76,19 +99,28 @@ class NovaPoshtaEnvelope
 
     /**
      * Nova Poshta returns messages either as a list or as an object keyed by
-     * the item they belong to, e.g. {"ID_20400048799000": "..."}.
+     * the item they belong to, e.g. {"ID_20400048799000": "..."} or
+     * {"<document ref>": "Document is register 105-...", "0": "No document changed DeletionMark"}.
      *
      * @return string[]
      */
     private static function normalizeMessages(array $messages): array
     {
+        return array_values(self::normalizeKeyedMessages($messages));
+    }
+
+    /**
+     * @return array<int|string, string>
+     */
+    private static function normalizeKeyedMessages(array $messages): array
+    {
         $normalizedMessages = [];
-        foreach ($messages as $message) {
+        foreach ($messages as $messageKey => $message) {
             if (! is_scalar($message)) {
                 continue;
             }
 
-            $normalizedMessages[] = (string) $message;
+            $normalizedMessages[$messageKey] = (string) $message;
         }
 
         return $normalizedMessages;
@@ -97,6 +129,17 @@ class NovaPoshtaEnvelope
     public function isSuccess(): bool
     {
         return $this->success;
+    }
+
+    /**
+     * The "data" value as Nova Poshta sent it: a list of items for most methods, an object for
+     * ScanSheet.removeDocuments / deleteScanSheet ({"DocumentRefs": {...}} / {"ScanSheetRefs": {...}}).
+     *
+     * @return array<int|string, mixed>
+     */
+    public function getData(): array
+    {
+        return $this->data;
     }
 
     /**
@@ -136,6 +179,17 @@ class NovaPoshtaEnvelope
     public function getErrors(): array
     {
         return $this->errors;
+    }
+
+    /**
+     * The error messages with the keys Nova Poshta sent them under: list indexes, or the document ref the
+     * message belongs to.
+     *
+     * @return array<int|string, string>
+     */
+    public function getErrorMessages(): array
+    {
+        return $this->errorMessages;
     }
 
     /**

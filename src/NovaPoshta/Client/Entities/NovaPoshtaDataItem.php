@@ -16,6 +16,8 @@ class NovaPoshtaDataItem
 {
     private const string TRUE_FLAG = '1';
 
+    private const string MESSAGE_TEXT_KEY = 'Error';
+
     /**
      * @param  array<int|string, mixed>  $values
      */
@@ -93,6 +95,41 @@ class NovaPoshtaDataItem
         }
 
         return $value;
+    }
+
+    /**
+     * Messages come either as plain strings (a list or an object keyed by the
+     * document) or as objects with the text in "Error", e.g.
+     * [{"Ref": "...", "Number": "...", "Error": "..."}].
+     *
+     * @return string[]
+     */
+    public function getMessages(string $key): array
+    {
+        $messages = [];
+        foreach ($this->getArray($key) as $value) {
+            $message = $this->resolveMessage($value);
+            if ($message === null) {
+                continue;
+            }
+
+            $messages[] = $message;
+        }
+
+        return $messages;
+    }
+
+    private function resolveMessage(mixed $value): ?string
+    {
+        if (is_scalar($value)) {
+            return (string) $value;
+        }
+
+        if (! is_array($value)) {
+            return null;
+        }
+
+        return self::fromArray($value)->findString(self::MESSAGE_TEXT_KEY);
     }
 
     /**

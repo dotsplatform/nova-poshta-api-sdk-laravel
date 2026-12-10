@@ -49,6 +49,18 @@ class DocumentStatusDTO extends DTO
 
     protected string $undeliveryReasons;
 
+    protected ?int $seatsAmount;
+
+    protected ?float $documentWeight;
+
+    protected ?float $factualWeight;
+
+    protected ?string $dateFirstDayStorage;
+
+    protected ?string $datePayedKeeping;
+
+    protected ?float $redeliverySum;
+
     public static function fromDataItem(NovaPoshtaDataItem $item): static
     {
         return static::fromArray([
@@ -70,7 +82,22 @@ class DocumentStatusDTO extends DTO
             'afterpaymentOnGoodsCost' => $item->findFloat('AfterpaymentOnGoodsCost'),
             'paymentStatus' => $item->getString('PaymentStatus'),
             'undeliveryReasons' => $item->getString('UndeliveryReasons'),
+            'seatsAmount' => self::findInt($item, 'SeatsAmount'),
+            'documentWeight' => $item->findFloat('DocumentWeight'),
+            'factualWeight' => $item->findFloat('FactualWeight'),
+            'dateFirstDayStorage' => $item->findString('DateFirstDayStorage'),
+            'datePayedKeeping' => $item->findString('DatePayedKeeping'),
+            'redeliverySum' => $item->findFloat('RedeliverySum'),
         ]);
+    }
+
+    private static function findInt(NovaPoshtaDataItem $item, string $key): ?int
+    {
+        if ($item->findString($key) === null) {
+            return null;
+        }
+
+        return $item->getInt($key);
     }
 
     public function getNumber(): string
@@ -161,5 +188,35 @@ class DocumentStatusDTO extends DTO
     public function getUndeliveryReasons(): string
     {
         return $this->undeliveryReasons;
+    }
+
+    public function getSeatsAmount(): ?int
+    {
+        return $this->seatsAmount;
+    }
+
+    public function getDocumentWeight(): ?float
+    {
+        return $this->documentWeight;
+    }
+
+    public function getFactualWeight(): ?float
+    {
+        return $this->factualWeight;
+    }
+
+    public function getDateFirstDayStorage(): ?string
+    {
+        return $this->dateFirstDayStorage;
+    }
+
+    public function getDatePayedKeeping(): ?string
+    {
+        return $this->datePayedKeeping;
+    }
+
+    public function getRedeliverySum(): ?float
+    {
+        return $this->redeliverySum;
     }
 }

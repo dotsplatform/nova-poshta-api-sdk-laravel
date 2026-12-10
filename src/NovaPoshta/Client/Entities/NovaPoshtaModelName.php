@@ -17,4 +17,6 @@ class NovaPoshtaModelName
     public const string INTERNET_DOCUMENT = 'InternetDocument';
 
     public const string TRACKING_DOCUMENT = 'TrackingDocument';
+
+    public const string SCAN_SHEET = 'ScanSheet';
 }
